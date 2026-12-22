@@ -19,6 +19,12 @@ git config core.hooksPath .githooks
 3. Apply `backend/db/init.sql` and the migrations in order
 4. `npm run web` for the client, `npm run dev --prefix backend` for the API
 
+## How changes land
+
+`main` is protected: direct pushes are rejected, and a pull request must pass
+CI (`Backend (tests)` and `App (typecheck, lint, web export)`) before it can
+merge. Fork, branch, open a PR — that's the only path in, for maintainers too.
+
 ## Before you open a pull request
 
 - `npm run lint` passes
