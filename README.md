@@ -1,8 +1,21 @@
+<p align="center">
+  <img src="assets/logo-square.png" alt="Obi" width="112" />
+</p>
+
 # Obi
+
+[![CI](https://github.com/obiwonkanblomi/obi/actions/workflows/ci.yml/badge.svg)](https://github.com/obiwonkanblomi/obi/actions/workflows/ci.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![Backend: AGPL-3.0](https://img.shields.io/badge/backend-AGPL--3.0-blue.svg)](backend/LICENSE)
+[![Self-hostable](https://img.shields.io/badge/self--hosting-guide-blueviolet.svg)](SELF-HOSTING.md)
 
 Obi is a privacy-first publishing platform for adult creators. Everything you
 post is fingerprinted at publication, timestamped, and registered to you — so
 prior ownership is provable even if the content is copied elsewhere.
+
+**Run your own instance** — see [SELF-HOSTING.md](SELF-HOSTING.md). Postgres,
+MinIO and the API come up with `docker compose`; point the client at your API
+with `EXPO_PUBLIC_API_URL`.
 
 - **Web + mobile app**: Expo / React Native (same codebase, `src/app` router)
 - **API**: Node/Express, PostgreSQL, Socket.IO
