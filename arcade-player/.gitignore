@@ -1,0 +1,11 @@
+# Engine binaries + game assets are vendored on the VPS (/opt/obi/play), NOT in git.
+# Only the loader code (play/play.js, play/touch.js, play/index.html), the deploy
+# scripts, and this README live here. Everything below is fetched at deploy time.
+play/uzdoom.js
+play/uzdoom.wasm
+play/uzdoom.data
+play/*.pk3
+play/freedoom/
+play/game/
+play/fm_banks/
+play/soundfonts/

@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  app:
+    name: App (typecheck, lint, web export)
+    runs-on: ubuntu-latest
+    env:
+      EXPO_NO_TELEMETRY: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      # Non-blocking: the codebase still carries a large pre-existing lint
+      # backlog (see GOOD-FIRST-ISSUES.md). Flip this to blocking once it
+      # reaches zero, so new violations can't creep in.
+      - name: Lint
+        run: npx eslint .
+        continue-on-error: true
+      # Non-blocking until the existing type-error baseline is cleared
+      # (see scripts/tsc-baseline.txt); remove continue-on-error after.
+      - name: Typecheck
+        run: npx tsc --noEmit
+        continue-on-error: true
+      - name: Web export
+        run: npx expo export -p web
+      - name: Static legal pages
+        run: node scripts/build-legal-pages.mjs
+      - name: Assert legal pages are real HTML
+        run: |
+          grep -q "<title>" dist/privacy.html
+          grep -qi "privacy policy" dist/privacy.html
+          grep -qi "terms of service" dist/terms.html
+
+  backend:
+    name: Backend (tests)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci --prefix backend
+      - run: npm test --prefix backend

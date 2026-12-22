@@ -1,0 +1,30 @@
+# systemd unit for Obi live ingest/packaging (MediaMTX).
+# Install: copy to /etc/systemd/system/mediamtx.service, then
+#   sudo systemctl daemon-reload && sudo systemctl enable --now mediamtx
+# Mirrors the obi-backend / obi-phash / obi-watermark unit style.
+
+[Unit]
+Description=Obi live ingest/packaging (MediaMTX)
+After=network-online.target obi-backend.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Scoped env file holding LIVE_AUTH_SHARED_SECRET (+ optional LIVE_BACKEND_URL)
+# for live-hook.sh. Keep it 0600, owned by the service user. NOT the backend
+# .env (systemd's EnvironmentFile parser is stricter than dotenv).
+EnvironmentFile=/opt/obi/live/live.env
+WorkingDirectory=/opt/obi/live
+ExecStart=/opt/obi/live/mediamtx /opt/obi/live/mediamtx.yml
+Restart=on-failure
+RestartSec=3
+# Run as the same unprivileged user that owns /opt/obi (adjust if different).
+User=obi
+Group=obi
+# Hardening
+NoNewPrivileges=true
+ProtectSystem=full
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

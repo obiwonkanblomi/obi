@@ -1,0 +1,31 @@
+# Caddy — TLS origin for Obi live, on the 1984 VPS. Mirrors the WORKING
+# /etc/caddy/Caddyfile blocks. Merge/import into the VPS Caddyfile.
+#
+# Set live-origin.obi.lat + live.obi.lat DNS to "DNS only" (grey cloud) so live
+# traffic terminates here, off the Cloudflare/US path.
+
+# Static HLS origin for the Bunny pull zone + the recording playback fetch.
+live-origin.obi.lat {
+	# Recording fetch: HMAC-gated by the backend before serving the playback concat.
+	handle /get* {
+		forward_auth 127.0.0.1:3000 {
+			uri /api/live/recording-auth
+		}
+		reverse_proxy 127.0.0.1:9996
+	}
+	# HLS: serve MediaMTX's on-disk static files directly (no 302/cookie dance).
+	# CORS header is REQUIRED — hls.js fetches cross-origin from obi.lat and the
+	# browser blocks it without Access-Control-Allow-Origin. Bunny forwards it.
+	handle {
+		root * /opt/obi/live/hls
+		header Access-Control-Allow-Origin "*"
+		file_server
+	}
+	encode gzip
+}
+
+# Just to provision the RTMPS cert for live.obi.lat (MediaMTX terminates RTMPS
+# itself and reads this cert from Caddy's storage).
+live.obi.lat {
+	respond "obi live ingest" 200
+}

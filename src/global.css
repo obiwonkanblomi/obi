@@ -1,0 +1,65 @@
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-display: 'IBM Plex Mono', monospace;
+  --font-serif:   'IBM Plex Mono', monospace;
+  --font-rounded: 'IBM Plex Mono', monospace;
+  --font-mono:    'IBM Plex Mono', monospace;
+  /* Tells the OS / browser to dress system surfaces (mobile soft
+     keyboard, autofill chrome, scrollbars) in dark mode so they don't
+     clash with Obi's black UI. */
+  color-scheme: dark;
+}
+
+html, body {
+  color-scheme: dark;
+  /* Match the app surface (#0A0A0A) rather than true black. On iOS
+     standalone PWA the home-indicator safe-area strip below the fixed
+     tab bar isn't painted by any app surface on normal screens, so a
+     pure-#000 body showed through as a visible "black bar" under the
+     nav bar (the channels screen hid it with a full-bleed #0A0A0A
+     div). Painting the page itself #0A0A0A makes that strip blend into
+     the tab bar so the nav bar reads as flush to the bottom everywhere. */
+  background-color: #0A0A0A;
+  /* Dynamic viewport units (dvh) shrink as Chrome / Safari mobile
+     auto-hides its address bar, so our full-bleed layouts resize
+     correctly. Plain vh would lock in the larger height that includes
+     the bar, leaving content cut off below it. */
+  height: 100dvh;
+  min-height: 100dvh;
+  margin: 0;
+  /* Disable the bouncy overscroll glow / pull-to-refresh on mobile
+     browsers so swipes inside the channels feed stay inside the app
+     instead of bouncing the document. */
+  overscroll-behavior-y: none;
+  /* Lock the document so it can't scroll as a whole. Every screen
+     uses an internal FlatList / ScrollView with its own scroll
+     context — without this, the mobile-web keyboard "auto-scroll to
+     focused input" logic moves the document itself, which slides the
+     top header off and the tab bar up when a user focuses the
+     comment input. With the body unscrollable, the browser walks up
+     to the FlatList instead and scrolls within it, leaving the
+     header and tab bar pinned. */
+  overflow: hidden;
+}
+
+#root, #__next, body > div:first-of-type {
+  height: 100dvh;
+  min-height: 100dvh;
+  background-color: #0A0A0A;
+}
+
+* {
+  font-family: 'IBM Plex Mono', monospace !important;
+}
+
+input, textarea, select {
+  font-size: 16px !important;
+  font-family: 'IBM Plex Mono', monospace !important;
+  outline: none !important;
+  box-shadow: none !important;
+}

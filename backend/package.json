@@ -1,0 +1,50 @@
+{
+  "name": "obi-backend",
+  "version": "1.0.0",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "nodemon src/index.js",
+    "bots:seed": "node bots/seed-personas.js",
+    "bots:start": "node bots/cli.js start",
+    "bots:stop": "node bots/cli.js stop",
+    "bots:status": "node bots/cli.js status",
+    "bots:logs": "node bots/cli.js logs",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.116.0",
+    "@aws-sdk/client-s3": "^3.1048.0",
+    "@aws-sdk/s3-request-presigner": "^3.1057.0",
+    "adm-zip": "^0.5.17",
+    "bcrypt": "^5.1.1",
+    "chess.js": "^1.4.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "express-rate-limit": "^8.5.2",
+    "express-validator": "^7.3.2",
+    "helmet": "^8.1.0",
+    "jsonwebtoken": "^9.0.3",
+    "jszip": "^3.10.1",
+    "multer": "^2.1.1",
+    "nodemailer": "^8.0.7",
+    "opentype.js": "^2.0.0",
+    "pdf-parse": "^2.4.5",
+    "pdfkit": "^0.18.0",
+    "pg": "^8.13.1",
+    "sharp": "^0.33.5",
+    "socket.io": "^4.8.3",
+    "uuid": "^11.1.0",
+    "web-push": "^3.6.7",
+    "ws": "^8.21.3",
+    "xlsx": "^0.18.5"
+  },
+  "optionalDependencies": {
+    "node-pty": "^1.1.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.9"
+  },
+  "license": "AGPL-3.0-only"
+}

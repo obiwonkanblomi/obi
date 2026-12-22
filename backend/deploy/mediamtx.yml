@@ -1,0 +1,58 @@
+# Obi live ingest + packaging — MediaMTX config (1984 VPS, Iceland).
+# This mirrors the WORKING /opt/obi/live/mediamtx.yml on the VPS.
+#
+# Key decisions learned the hard way:
+#  - hlsVariant: fmp4 + hlsAlwaysRemux + hlsDirectory → MediaMTX writes plain
+#    static HLS files to disk, which Caddy serves directly. This avoids
+#    MediaMTX's cookieCheck redirect (302) that breaks CDN origin-pull.
+#  - rtmpEncryption: optional → both plain RTMP (:1935) and RTMPS (:1937).
+#    RTMPS cert is the one Caddy auto-provisions for live.obi.lat.
+#  - runOnReady / runOnNotReady are the v1.19 hook names (NOT runOnPublish).
+#  - recordPath MUST contain %f.
+#
+# ⚠️ MediaMTX config keys shift between releases — pinned to v1.19.2.
+
+logLevel: info
+
+# Auth — every action calls the Obi backend (publish = stream-key check).
+authMethod: http
+authHTTPAddress: http://127.0.0.1:3000/api/live/mediamtx-auth
+
+# Ingest — plain RTMP (:1935) AND RTMPS (:1937, what the app shows).
+rtmp: yes
+rtmpEncryption: "optional"
+rtmpAddress: :1935
+rtmpsAddress: :1937
+# RTMPS cert = the one Caddy provisions for live.obi.lat (see deploy/Caddyfile.live).
+rtmpServerCert: /var/lib/caddy/.local/share/caddy/certificates/acme-v02.api.letsencrypt.org-directory/live.obi.lat/live.obi.lat.crt
+rtmpServerKey: /var/lib/caddy/.local/share/caddy/certificates/acme-v02.api.letsencrypt.org-directory/live.obi.lat/live.obi.lat.key
+
+# Packaging — static fMP4 HLS on disk (Caddy serves it; CDN-friendly).
+hls: yes
+hlsAddress: 127.0.0.1:8888
+hlsVariant: fmp4
+hlsAlwaysRemux: yes
+hlsDirectory: /opt/obi/live/hls
+# Smoothness: a deeper segment window gives the player more to buffer on heavy
+# (1080p) streams. (Apply with a mediamtx restart when no one is live.)
+hlsSegmentCount: 7
+hlsSegmentDuration: 2s
+
+# Playback server — single-mp4 concat for the recording handoff.
+playback: yes
+playbackAddress: 127.0.0.1:9996
+
+# Control API (localhost only).
+api: yes
+apiAddress: 127.0.0.1:9997
+
+# Per-path defaults: record + lifecycle hooks → backend.
+pathDefaults:
+  record: yes
+  recordPath: /opt/obi/live/rec/%path/%Y-%m-%d_%H-%M-%S-%f
+  recordFormat: fmp4
+  runOnReady: /opt/obi/live/live-hook.sh publish $MTX_PATH
+  runOnNotReady: /opt/obi/live/live-hook.sh unpublish $MTX_PATH
+
+paths:
+  all_others:
